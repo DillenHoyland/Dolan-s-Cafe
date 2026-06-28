@@ -1,0 +1,141 @@
+@startuml
+
+interface Command {
+    +execute()
+    +undo()
+}
+
+interface Observer {
+    +itemUnavailable(item: Item)
+}
+
+interface VATStrategy {
+    +applyVAT(amount: double): double
+}
+
+interface TakeAway {
+    +canTakeAway()
+}
+
+abstract class Item {
+    -name: String
+    -price: double
+    -stock: int
+    -isAvailable: boolean
+    -observers: ArrayList<Observer>
+    +addObserver(observer: Observer)
+    -notifyObservers()
+    +setStock(stock: int)
+    +copy(): Item
+}
+
+class Menu {
+    -theMenu: HashMap<String, Item>
+    -uniqueInstance: Menu
+    +getInstance(): Menu
+    +decrementStock(itemName: String)
+    +incrementStock(itemName: String)
+    +calculateCoffeePrice(name: String, shots: int, milk: String, sugar: int): double[]
+    +calculateSandwichPrice(name: String, breadType: String, doubleFilling: boolean): double[]
+    +calculateSoupPrice(name: String, size: String): double[]
+    +buildCoffee(name: String, shots: int, milk: String, sugar: int, takeaway: boolean): Coffee
+    +buildSandwich(name: String, breadType: String, doubleFilling: boolean, takeaway: boolean): Sandwich
+    +buildSoup(name: String, size: String, salt: boolean, pepper: boolean): Soup
+}
+
+class Cart {
+    -theCart: ArrayList<Item>
+    +addItem(item: Item)
+    +getTheCart(): ArrayList<Item>
+}
+
+class GUI {
+    -menu: Menu
+    -theCart: Cart
+    -commandManager: CommandManager
+    +itemUnavailable(item: Item)
+    -updatePrice()
+    -updateCart()
+    -addToCart()
+    -placeOrder()
+    -calculatePrice(): double[]
+    -checkStockAvailability()
+}
+
+class CommandManager {
+    -listOfCommands: ArrayList<Command>
+    +executeCommand(command: Command)
+    +undo()
+    +hasHistory(): boolean
+    +clear()
+}
+
+class UpdateCart {
+    -actualCart: Cart
+    -copiedObject: Item
+    -menu: Menu
+    -itemName: String
+    +execute()
+    +undo()
+}
+
+class Coffee {
+    -shot: int
+    -sugar: int
+    -milk: String
+    -isTakeAway: boolean
+    +copy(): Item
+}
+
+class Sandwich {
+    -breadType: String
+    -isTakeAway: boolean
+    -doubleFilling: boolean
+    +copy(): Item
+}
+
+class Soup {
+    -size: String
+    -addSalt: boolean
+    -addPepper: boolean
+    +copy(): Item
+}
+
+class StandardVAT {
+    +applyVAT(amount: double): double
+}
+
+class ReducedVAT {
+    +applyVAT(amount: double): double
+}
+
+class NoVAT {
+    +applyVAT(amount: double): double
+}
+
+Item <|-- Coffee
+Item <|-- Sandwich
+Item <|-- Soup
+
+Coffee ..|> TakeAway
+Sandwich ..|> TakeAway
+
+StandardVAT ..|> VATStrategy
+ReducedVAT ..|> VATStrategy
+NoVAT ..|> VATStrategy
+
+UpdateCart ..|> Command
+
+Menu ..|> Observer
+GUI ..|> Observer
+
+Item --> Observer : notifies
+Menu --> Item : contains
+GUI --> Menu : uses
+GUI --> Cart : uses
+GUI --> CommandManager : uses
+CommandManager --> Command : manages
+UpdateCart --> Cart : updates
+UpdateCart --> Menu : updates
+
+@enduml
